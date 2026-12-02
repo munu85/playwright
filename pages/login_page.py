@@ -1,4 +1,5 @@
 from playwright.sync_api import Page, expect
+import d
 
 class LoginPage:
     def __init__(self, page: Page, base_url: str):
@@ -11,6 +12,7 @@ class LoginPage:
     def open(self):
         self.page.goto(self.url)
         expect(self.username).to_be_visible()
+        return self
 
     def login(self, user: str, pwd: str) -> "DashboardPage":
         self.username.fill(user)
@@ -23,7 +25,15 @@ class DashboardPage:
     def __init__(self, page: Page):
         self.page = page
         self.heading = page.get_by_role("heading", name="Dartachalani Dashboard")
+        self.darta_link = page.get_by_role("link", name="Darta", exact=True)
+        page.evaluate("alert('Dashboard')")
+        page.wait_for_timeout(5000);
 
     def is_visible(self):
         expect(self.heading).to_be_visible()    
-        return self     
+        return self  
+
+    def DartaPage(self) -> "DartaPage":
+        self.darta_link.click()
+        return self
+        
